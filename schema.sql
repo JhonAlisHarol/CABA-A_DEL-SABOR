@@ -1,42 +1,37 @@
 -- ==========================================================
--- ESQUEMA DE BASE DE DATOS: LA CABAÑA DEL SABOR
+-- ESQUEMA POSTGRESQL PARA STREAMLIT CLOUD + SUPABASE
 -- ==========================================================
 
--- 1. Catálogo Maestro de Platos Fuertes y Acompañamientos
 CREATE TABLE IF NOT EXISTS catalogo (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id SERIAL PRIMARY KEY,
     nombre TEXT UNIQUE NOT NULL,
     categoria TEXT NOT NULL CHECK (categoria IN ('Plato Fuerte', 'Acompañamiento')),
-    precio REAL DEFAULT 0.0,
-    activo INTEGER DEFAULT 1
+    precio NUMERIC(10, 2) DEFAULT 0.00,
+    activo BOOLEAN DEFAULT TRUE
 );
 
--- 2. Directorio de Contactos (Envío individual por WhatsApp, sin grupos)
 CREATE TABLE IF NOT EXISTS clientes (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id SERIAL PRIMARY KEY,
     nombre TEXT NOT NULL,
     telefono TEXT UNIQUE NOT NULL,
-    desayuno INTEGER DEFAULT 0,
-    almuerzo INTEGER DEFAULT 1,
-    cena INTEGER DEFAULT 0,
-    activo INTEGER DEFAULT 1
+    desayuno BOOLEAN DEFAULT FALSE,
+    almuerzo BOOLEAN DEFAULT TRUE,
+    cena BOOLEAN DEFAULT FALSE,
+    activo BOOLEAN DEFAULT TRUE
 );
 
--- 3. Programación de Menús por Turno y Hora
 CREATE TABLE IF NOT EXISTS programacion (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    fecha TEXT NOT NULL,
+    id SERIAL PRIMARY KEY,
+    fecha DATE NOT NULL,
     turno TEXT NOT NULL CHECK (turno IN ('Desayuno', 'Almuerzo', 'Cena')),
     hora_envio TEXT NOT NULL,
-    ruta_imagen TEXT NOT NULL,
     mensaje_texto TEXT NOT NULL,
-    estado TEXT DEFAULT 'Pendiente'
+    estado TEXT DEFAULT 'Pendiente',
+    creado_en TIMESTAMP DEFAULT NOW()
 );
 
--- ==========================================================
--- CARGA INICIAL DE PLATOS Y ACOMPAÑAMIENTOS
--- ==========================================================
-INSERT OR IGNORE INTO catalogo (nombre, categoria, precio) VALUES
+-- Precarga de platos y acompañamientos de La Cabaña del Sabor
+INSERT INTO catalogo (nombre, categoria, precio) VALUES
     ('Sopa de costilla de res', 'Plato Fuerte', 4.00),
     ('Chivo guisado en coco', 'Plato Fuerte', 6.50),
     ('Costilla de cerdo asada', 'Plato Fuerte', 6.00),
@@ -67,8 +62,9 @@ INSERT OR IGNORE INTO catalogo (nombre, categoria, precio) VALUES
     ('Lentejas', 'Acompañamiento', 0.00),
     ('Patacones', 'Acompañamiento', 0.00),
     ('Yuca al moho', 'Acompañamiento', 0.00),
-    ('Papa frita', 'Acompañamiento', 0.00);
+    ('Papa frita', 'Acompañamiento', 0.00)
+ON CONFLICT (nombre) DO NOTHING;
 
--- Contacto inicial de prueba
-INSERT OR IGNORE INTO clientes (nombre, telefono, desayuno, almuerzo, cena) VALUES
-    ('Cliente Prueba', '50768266593', 1, 1, 1);
+INSERT INTO clientes (nombre, telefono, desayuno, almuerzo, cena) VALUES
+    ('Cliente Prueba', '50768266593', TRUE, TRUE, TRUE)
+ON CONFLICT (telefono) DO NOTHING;
