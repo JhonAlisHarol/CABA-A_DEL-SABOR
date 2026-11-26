@@ -1,16 +1,15 @@
-SCHEMA_PATH = "schema.sql"
+import psycopg2
+import io
 
+def get_conn():
+    return psycopg2.connect(st.secrets["DATABASE_URL"])
 
-def init_db():
-    conn = get_conn()
-    cur = conn.cursor()
-
-    if os.path.exists(SCHEMA_PATH):
-        with open(SCHEMA_PATH, "r", encoding="utf-8") as f:
-            sql_script = f.read()
-        cur.executescript(sql_script)
-        conn.commit()
-    else:
-        st.error(f"No se encontró el archivo {SCHEMA_PATH} en el repositorio.")
-
-    conn.close()
+def cargar_fuente(tamano, negrita=False):
+    rutas = [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if negrita else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "C:/Windows/Fonts/arialbd.ttf" if negrita else "C:/Windows/Fonts/arial.ttf",
+    ]
+    for ruta in rutas:
+        if os.path.exists(ruta):
+            return ImageFont.truetype(ruta, tamano)
+    return ImageFont.load_default()
